@@ -1,0 +1,5 @@
+# Archivos generados por Maven y por los IDE
+target/
+.idea/
+.vscode/
+*.iml

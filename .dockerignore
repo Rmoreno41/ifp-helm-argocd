@@ -1,0 +1,7 @@
+# Lo que no necesita la imagen: compilados locales, git y los archivos de despliegue
+target/
+.git/
+helm/
+argocd/
+.github/
+README.md
