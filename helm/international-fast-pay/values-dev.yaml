@@ -7,7 +7,7 @@ replicaCount: 1
 
 image:
   # Lo actualiza el pipeline de GitHub Actions en cada commit a main.
-  tag: "base"
+  tag: "5206c94"
 
 service:
   nodePort: 30180
