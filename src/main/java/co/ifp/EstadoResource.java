@@ -12,6 +12,7 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
  * Lo usan las sondas de Kubernetes (readiness y liveness) para saber si el
  * servicio responde, y sirve para comprobar qué entorno y qué versión están
  * desplegados: así se ve el efecto de los valores de Helm de cada entorno.
+ * demostracion
  */
 @Path("/estado")
 public class EstadoResource {
