@@ -7,7 +7,7 @@ replicaCount: 2
 
 image:
   # Se promueve a mano con un pull request, después de probar la versión en dev.
-  tag: "5206c94"
+  tag: "19bfefc"
 
 service:
   nodePort: 30280
