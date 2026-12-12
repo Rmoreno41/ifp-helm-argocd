@@ -1,0 +1,22 @@
+# Overrides del entorno de producción.
+# Solo se escribe lo que cambia frente a values.yaml.
+entorno: prod
+
+# Dos pods para no perder el servicio durante un rolling update o una falla.
+replicaCount: 2
+
+image:
+  # Se promueve a mano con un pull request, después de probar la versión en dev.
+  tag: "base"
+
+service:
+  nodePort: 30280
+
+# Más margen de CPU y memoria que en desarrollo.
+resources:
+  requests:
+    cpu: 200m
+    memory: 192Mi
+  limits:
+    cpu: "1"
+    memory: 384Mi

@@ -1,0 +1,9 @@
+# Chart de Helm de International Fast Pay.
+# "version" es la versión del chart (cambia cuando cambian las plantillas);
+# "appVersion" es la versión de la aplicación que empaqueta.
+apiVersion: v2
+name: international-fast-pay
+description: API de pagos internacionales International Fast Pay (Quarkus) en Kubernetes
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

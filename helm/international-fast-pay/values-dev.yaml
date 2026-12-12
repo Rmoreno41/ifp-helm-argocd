@@ -1,0 +1,22 @@
+# Overrides del entorno de desarrollo.
+# Solo se escribe lo que cambia frente a values.yaml.
+entorno: dev
+
+# Un pod basta en desarrollo.
+replicaCount: 1
+
+image:
+  # Lo actualiza el pipeline de GitHub Actions en cada commit a main.
+  tag: "base"
+
+service:
+  nodePort: 30180
+
+# Menos recursos que el valor por defecto.
+resources:
+  requests:
+    cpu: 50m
+    memory: 96Mi
+  limits:
+    cpu: 300m
+    memory: 192Mi

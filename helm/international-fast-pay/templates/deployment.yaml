@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "ifp.fullname" . }}
+  labels:
+    {{- include "ifp.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "ifp.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "ifp.labels" . | nindent 8 }}
+      annotations:
+        # Si cambia el ConfigMap, cambia este hash y Kubernetes recrea los pods:
+        # las variables de entorno solo se leen al arrancar el contenedor.
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+    spec:
+      containers:
+        - name: {{ .Chart.Name }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.containerPort }}
+          # APP_ENTORNO viene del ConfigMap; APP_VERSION es el tag de la imagen.
+          envFrom:
+            - configMapRef:
+                name: {{ include "ifp.fullname" . }}-config
+          env:
+            - name: APP_VERSION
+              value: {{ .Values.image.tag | quote }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          # readiness: si falla, el pod deja de recibir tráfico (no se reinicia).
+          readinessProbe:
+            httpGet:
+              path: {{ .Values.probes.path }}
+              port: http
+            {{- toYaml .Values.probes.readiness | nindent 12 }}
+          # liveness: si falla varias veces seguidas, el kubelet reinicia el contenedor.
+          livenessProbe:
+            httpGet:
+              path: {{ .Values.probes.path }}
+              port: http
+            {{- toYaml .Values.probes.liveness | nindent 12 }}

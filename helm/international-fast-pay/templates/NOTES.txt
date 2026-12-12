@@ -1,0 +1,7 @@
+International Fast Pay desplegado en el entorno "{{ .Values.entorno }}" (namespace {{ .Release.Namespace }}).
+Imagen: {{ .Values.image.repository }}:{{ .Values.image.tag }}  Réplicas: {{ .Values.replicaCount }}
+{{- if and (eq .Values.service.type "NodePort") .Values.service.nodePort }}
+
+Prueba el servicio:
+  curl http://localhost:{{ .Values.service.nodePort }}/estado
+{{- end }}

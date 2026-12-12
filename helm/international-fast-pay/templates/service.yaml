@@ -1,0 +1,19 @@
+# Dirección estable para los pods: reparte el tráfico entre los que
+# coinciden con las etiquetas de selección y están listos.
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "ifp.fullname" . }}
+  labels:
+    {{- include "ifp.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.service.type }}
+  selector:
+    {{- include "ifp.selectorLabels" . | nindent 4 }}
+  ports:
+    - name: http
+      port: {{ .Values.service.port }}
+      targetPort: http
+      {{- if and (eq .Values.service.type "NodePort") .Values.service.nodePort }}
+      nodePort: {{ .Values.service.nodePort }}
+      {{- end }}

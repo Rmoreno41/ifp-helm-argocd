@@ -1,0 +1,49 @@
+# Valores por defecto del chart.
+# Cada entorno los sobrescribe solo donde cambia: values-dev.yaml y values-prod.yaml.
+
+# Nombre del entorno. Llega a la app como APP_ENTORNO y lo muestra /estado.
+entorno: local
+
+# Número de pods del Deployment.
+replicaCount: 2
+
+image:
+  repository: rmoreno41/international-fast-pay
+  # Tag inmutable de la imagen. En dev lo actualiza el pipeline con el SHA del commit.
+  # Llega a la app como APP_VERSION.
+  tag: "base"
+  pullPolicy: IfNotPresent
+
+# Puerto en el que escucha Quarkus dentro del contenedor.
+containerPort: 8080
+
+service:
+  type: NodePort
+  # Puerto del Service dentro del clúster.
+  port: 80
+  # Puerto de entrada desde afuera (30000-32767). Vacío = Kubernetes asigna uno.
+  nodePort: null
+
+# Reservas (requests) y techos (limits) de CPU y memoria por pod.
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+# Sondas calibradas después del INC-08: la liveness es más tolerante que la
+# readiness, para quitar el tráfico rápido pero reiniciar con paciencia.
+probes:
+  path: /estado
+  readiness:
+    initialDelaySeconds: 5
+    periodSeconds: 10
+    timeoutSeconds: 3
+    failureThreshold: 3
+  liveness:
+    initialDelaySeconds: 15
+    periodSeconds: 20
+    timeoutSeconds: 3
+    failureThreshold: 5
