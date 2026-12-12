@@ -1,0 +1,36 @@
+# Aplicación de ArgoCD para el entorno dev de International Fast Pay.
+# Desarrollo: se sincroniza solo cada vez que el pipeline actualiza values-dev.yaml.
+# ArgoCD compara lo que dice este repositorio (estado deseado) con lo que
+# corre en el clúster, y corrige cualquier diferencia: eso es GitOps.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ifp-dev
+  namespace: argocd
+  # Si se borra la aplicación, ArgoCD borra también sus recursos del clúster.
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  # Fuente: el chart de Helm de este repositorio, en la rama main.
+  source:
+    repoURL: https://github.com/Rmoreno41/ifp-helm-argocd.git
+    targetRevision: main
+    path: helm/international-fast-pay
+    helm:
+      releaseName: ifp-dev
+      # Overrides del entorno, encima de values.yaml (rutas relativas al chart).
+      valueFiles:
+        - values-dev.yaml
+  # Destino: el mismo clúster donde corre ArgoCD, en su propio namespace.
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: ifp-dev
+  syncPolicy:
+    automated:
+      # Borra del clúster lo que se quite del repositorio.
+      prune: true
+      # Revierte los cambios manuales hechos con kubectl.
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
